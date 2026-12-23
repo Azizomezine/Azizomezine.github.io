@@ -1,0 +1,23 @@
+@page { size: A4; margin: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font: 10.7px/1.42 Arial, 'Liberation Sans', sans-serif; color: #333; padding: 24px 38px 12px; }
+b { color: #222; }
+a { color: inherit; text-decoration: none; }
+i { font-size: 9.8px; color: #595959; }
+header { display: flex; align-items: center; gap: 18px; text-align: center; }
+header div { flex: 1; }
+.face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: center 18%; }
+.cfa { width: 96px; align-self: flex-start; }
+h1 { font-size: 32px; line-height: 1.15; font-weight: 300; color: #555; }
+.aim { font-weight: 700; color: #1f3a5f; font-size: 10.8px; margin: 3px 0 2px; }
+.contact { font-size: 9.8px; margin-top: 3px; }
+h2 { display: flex; align-items: baseline; font-size: 14px; color: #1f3a5f; margin: 9px 0 4px; }
+h2::after { content: ''; flex: 1; margin-left: 6px; border-bottom: 1px solid #444; transform: translateY(-3px); }
+.job { margin-bottom: 5px; }
+.job p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.job p b { font-size: 11.5px; }
+.job p span { color: #555; }
+.job i { white-space: nowrap; }
+.job ul { padding-left: 22px; }
+.line { display: flex; gap: 10px; margin: 1px 0; }
+.line > b { flex: none; width: 145px; text-align: right; }

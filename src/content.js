@@ -55,15 +55,15 @@ export const fr = {
   ],
   // A still is [second of the film, description].
   film: {
-    name: 'Film', skip: 'Passer le film', label: 'Images modélisées en 3D', still: 'Image modélisée en 3D', real: 'Photo réelle', end: "Et ça, c'est vraiment moi.",
+    name: 'Film', skip: 'Passer le film', label: 'Images générées par IA à partir de mes photos', still: 'Image générée par IA à partir de mes photos', real: 'Photo réelle', end: "Et ça, c'est vraiment moi.",
     scenes: [
       ['Les données arrivent en vrac.', "Des noms, des notes, des appels. Et parfois un piège.", [
-        [1, "Une personne en costume, vue de dos, face à une tempête de cubes gris où se cachent des formes rouges."]]],
+        [1, "Une personne en costume, vue de dos, face à une tempête de blocs gris où se cachent des formes rouges."]]],
       ['Rien ne passe sans contrôle.', "Les noms deviennent des alias. Ce qui est suspect s'arrête là.", [
-        [9.5, "La même personne lève la main, coude plié. Un grand cadre se dresse devant les cubes, qui ralentissent."],
-        [17.5, "À gauche du cadre, le désordre et les formes rouges repoussées. À droite, les cubes sont devenus verts et bien rangés."]]],
+        [9.5, "La même personne lève la main, coude plié. Devant, un grand cadre lumineux arrête les blocs et les formes rouges."],
+        [17.5, "À gauche du cadre, le désordre et les formes rouges. À droite, les blocs sont devenus verts et bien rangés."]]],
       ["Et c'est une personne qui décide.", "L'IA propose. Quelqu'un vérifie, puis tranche.", [
-        [29, "La personne s'est retournée et sourit : c'est Aziz Omezine, modélisé en 3D. Derrière, tous les cubes sont en ordre."]]],
+        [29, "La personne s'est retournée et sourit : c'est Aziz Omezine, dans une image générée par IA. Derrière, tous les blocs sont en ordre."]]],
     ],
   },
   results: {
@@ -79,7 +79,7 @@ export const fr = {
   mission: {
     title: "Les entreprises veulent utiliser l'IA. Elles n'osent pas encore lui faire confiance.",
     text: "Elles craignent les fuites et les erreurs. Je veux construire la partie qui rend l'IA sûre à utiliser : ce qu'elle a le droit de voir, ce qui est vérifié, et qui décide à la fin.",
-    caption: 'Images du film, modélisées en 3D.',
+    caption: 'Images du film, générées par IA à partir de mes photos.',
     pillars: [
       ['Construire', "Des assistants qui répondent avec leurs sources, à l'écrit comme à la voix, jusqu'en production.", 'Voir le tuteur vocal de Cloudiasys', '#cloudiasys', 23.25],
       ['Contrôler', "Les noms sont masqués avant l'IA, les accès sont limités, et du code testé vérifie chaque sortie.", 'Voir la pseudonymisation chez ODDO BHF', '#oddo-bhf', 13.5],
@@ -309,7 +309,7 @@ export const fr = {
     languages: [['Français', 'Courant, usage professionnel quotidien'], ['Anglais', 'Courant, écrit et oral'], ['Arabe', 'Langue maternelle']],
   },
   legal: ['Mentions légales', "Site personnel non professionnel, publié par Mohamed Aziz Omezine. Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Ce site n'utilise ni cookie ni outil de mesure d'audience.", 'Licences des logiciels et des polices'],
-  honest: "Le personnage 3D et le film sont modélisés. Les photos sont réelles. Ce site ne charge rien depuis un autre site : sa politique de sécurité l'interdit.",
+  honest: "Le personnage 3D est modélisé. Le film est généré par IA à partir de mes photos. Les photos sont réelles. Ce site ne charge rien depuis un autre site : sa politique de sécurité l'interdit.",
 };
 
 export const en = {
@@ -337,15 +337,15 @@ export const en = {
     ['Languages', 'French, fluent, daily professional use. English, fluent, written and spoken. Arabic, native.'],
   ],
   film: {
-    name: 'Film', skip: 'Skip the film', label: 'Images modelled in 3D', still: 'Image modelled in 3D', real: 'Real photo', end: 'And this is really me.',
+    name: 'Film', skip: 'Skip the film', label: 'AI-generated from my photos', still: 'AI-generated from my photos', real: 'Real photo', end: 'And this is really me.',
     scenes: [
       ['Data arrives in a mess.', 'Names, notes, calls. And sometimes a trap.', [
-        [1, 'A person in a suit, seen from behind, facing a storm of grey cubes with red shapes hidden among them.']]],
+        [1, 'A person in a suit, seen from behind, facing a storm of grey blocks with red shapes hidden among them.']]],
       ['Nothing gets through unchecked.', 'Names become aliases. Anything suspicious stops here.', [
-        [9.5, 'The same person raises a hand, elbow bent. A tall frame stands before the cubes, which slow down.'],
-        [17.5, 'Left of the frame, disorder and red shapes thrown back. Right of it, the cubes have turned green and stand in neat rows.']]],
+        [9.5, 'The same person raises a hand, elbow bent. In front, a tall glowing frame stops the blocks and the red shapes.'],
+        [17.5, 'Left of the frame, disorder and red shapes. Right of it, the blocks have turned green and stand in neat rows.']]],
       ['And a person decides.', 'The AI suggests. Someone checks, then decides.', [
-        [29, 'The person has turned round and smiles: it is Aziz Omezine, modelled in 3D. Behind, every cube is in order.']]],
+        [29, 'The person has turned round and smiles: it is Aziz Omezine, in an AI-generated picture. Behind, every block is in order.']]],
     ],
   },
   results: {
@@ -361,7 +361,7 @@ export const en = {
   mission: {
     title: "Companies want to use AI. They don't dare trust it yet.",
     text: 'They fear leaks and mistakes. I want to build the part that makes AI safe to use: what it is allowed to see, what gets checked, and who decides in the end.',
-    caption: 'Images from the film, modelled in 3D.',
+    caption: 'Images from the film, AI-generated from my photos.',
     pillars: [
       ['Build', 'Assistants that answer with their sources, in writing or by voice, all the way to production.', 'See the voice tutor at Cloudiasys', '#cloudiasys', 23.25],
       ['Check', 'Names are masked before the AI, access is limited, and tested code checks every output.', 'See pseudonymisation at ODDO BHF', '#oddo-bhf', 13.5],
@@ -590,5 +590,5 @@ export const en = {
     languages: [['French', 'Fluent, daily professional use'], ['English', 'Fluent, written and spoken'], ['Arabic', 'Native']],
   },
   legal: ['Legal notice', 'Personal, non-commercial site published by Mohamed Aziz Omezine. Host: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. This site uses no cookies and no analytics.', 'Software and font licences'],
-  honest: 'The 3D figure and the film are modelled. The photos are real. This site loads nothing from any other site: its security policy forbids it.',
+  honest: 'The 3D figure is modelled. The film is AI-generated from my photos. The photos are real. This site loads nothing from any other site: its security policy forbids it.',
 };

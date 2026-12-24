@@ -77,7 +77,7 @@ main > section:not(.hero) { padding: clamp(5rem, 11vw, 9rem) var(--gutter) 0; }
 /* The film. Without motion or without JavaScript: still pictures, one under the other. */
 .band { height: 55vh; margin-top: clamp(3rem, 7vw, 6rem); background: linear-gradient(var(--sage), var(--ink)); }
 main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
-.label, .film-skip { width: fit-content; padding: .35rem .8rem; border-radius: 6px; background: var(--ink); color: var(--mist); font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.label, .film-skip { width: fit-content; padding: .35rem .8rem; border-radius: 6px; background: var(--ink); color: var(--mist); font-size: .9375rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .film-skip { display: block; margin-left: calc(var(--gutter) - .8rem); }
 .film-skip, .film-skip:hover { color: var(--mist); text-decoration-color: currentColor; }
 .film :focus-visible { outline-color: var(--mist); }
@@ -88,7 +88,7 @@ main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
 .scenes p { font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.45; }
 .stills { order: -1; display: grid; gap: 1rem; }
 .stills figure { position: relative; }
-.stills .label { position: absolute; top: .75rem; left: .75rem; }
+.stills .label { position: absolute; top: .75rem; left: .75rem; right: .75rem; }
 .stills img { width: 100%; border-radius: 10px; }
 .me { display: grid; gap: 1.5rem; padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) 0; background: var(--sage); color: var(--ink); }
 .me img { width: min(100%, 22rem); border-radius: 10px; }
@@ -114,16 +114,18 @@ main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
     .scenes li:last-child { color: var(--ink); }
     .stills { display: none; }
     .film-line { display: block; position: absolute; inset: 0; z-index: 2; border-left: 4px solid var(--pine); opacity: 0; pointer-events: none; }
-    /* The real face sits exactly where the modelled one was: --s is one pixel of the film, --w the width of the photo,
-       --y the height of the eyes in the film, measured from its middle. */
-    .me { position: absolute; inset: 0; z-index: 0; padding: 0; --s: max(100cqw / 1600, 100cqh / 900); --w: calc(361 * var(--s)); --y: calc(-128 * var(--s)); }
-    &.tall .me { --s: max(100cqw / 720, 100cqh / 960); --w: calc(383 * var(--s)); --y: calc(-138 * var(--s)); }
-    .me figure { position: absolute; left: calc(50% - .505 * var(--w)); top: calc(50% + var(--y) - .333 * var(--w)); width: var(--w); }
-    .me img { width: 100%; }
+    /* The real face sits exactly where the generated one was: --s is one pixel of the film, --w the width of the photo,
+       --y the height of the eyes in the film, measured from its middle, --cut what a tall screen hides on each side. */
+    .me { position: absolute; inset: 0; z-index: 0; padding: 0; --s: max(100cqw / 1600, 100cqh / 900); --w: calc(490 * var(--s)); --y: calc(-146 * var(--s)); --cut: 0; }
+    &.tall .me { --s: max(100cqw / 720, 100cqh / 960); --w: calc(523 * var(--s)); --y: calc(-156 * var(--s)); --cut: .14; }
+    .me figure { position: absolute; left: calc(50% - (.505 - var(--cut)) * var(--w)); top: calc(50% + var(--y) - .33 * var(--w)); width: calc((1 - 2 * var(--cut)) * var(--w)); }
+    .me img { width: 100%; height: var(--w); object-fit: cover; }
+    .me .label { position: absolute; left: .75rem; bottom: .75rem; margin: 0; }
     @media (max-width: 55.99rem) {
       height: 360vh;
       --low: calc(100lvh - 100svh + 6rem); /* above the bar with the CV */
       .film-skip { top: 1.25rem; bottom: auto; }
+      .screen > .label { max-width: 52%; }
       .screen > .label, .film-skip { padding-inline: clamp(.5rem, 3.4vw, .8rem); font-size: clamp(.78rem, 3.9vw, .9375rem); }
     }
   }

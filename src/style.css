@@ -1,5 +1,6 @@
 @import '@fontsource-variable/radio-canada-big/wght.css';
 @import '@fontsource-variable/radio-canada/wght.css';
+@import 'lenis/dist/lenis.css';
 
 :root {
   --sage: #e2ebe5;
@@ -9,11 +10,13 @@
   --line: #bccbc3;
   --pine: #0f5c4c;
   --red: #d8412f; /* only for what gets rejected */
+  --raw: #9fb3aa; /* data before the gate */
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --big: 'Radio Canada Big Variable', system-ui, sans-serif;
 }
 *, ::before, ::after { box-sizing: border-box; }
 html { background: var(--sage); color: var(--ink); scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+html.lenis { scroll-behavior: auto; } /* Lenis already smooths the wheel */
 body { margin: 0; font: 400 1.0625rem/1.6 'Radio Canada Variable', system-ui, sans-serif; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
@@ -28,6 +31,10 @@ h4 { font-size: 1.125rem; line-height: 1.4; font-weight: 600; }
 a { color: inherit; text-decoration-color: var(--pine); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
 a:hover { color: var(--pine); }
 :focus-visible { outline: 3px solid var(--pine); outline-offset: 3px; border-radius: 3px; }
+.display { font: 700 clamp(2.75rem, 6.5vw, 8rem)/.98 var(--big); letter-spacing: -.04em; text-wrap: balance; }
+/* Words move in motion.js. The hidden bold copy keeps their final width free, so lines never reflow. */
+.w { display: inline-block; vertical-align: top; }
+.w::after { content: attr(data-w); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .links a { padding-block: .25rem; }
 .skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 3; padding: .6rem 1rem; background: var(--ink); color: var(--mist); }
@@ -66,6 +73,76 @@ output { font-variant-numeric: tabular-nums; min-height: 1.6em; flex-basis: 100%
 .facts div:last-child { grid-column: span 2; }
 
 main > section:not(.hero) { padding: clamp(5rem, 11vw, 9rem) var(--gutter) 0; }
+
+/* The film. Without motion or without JavaScript: still pictures, one under the other. */
+.band { height: 55vh; margin-top: clamp(3rem, 7vw, 6rem); background: linear-gradient(var(--sage), var(--ink)); }
+main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
+.label, .film-skip { width: fit-content; padding: .35rem .8rem; border-radius: 6px; background: var(--ink); color: var(--mist); font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.film-skip { display: block; margin-left: calc(var(--gutter) - .8rem); }
+.film-skip, .film-skip:hover { color: var(--mist); text-decoration-color: currentColor; }
+.film :focus-visible { outline-color: var(--mist); }
+.screen { padding: 1.5rem var(--gutter) clamp(4rem, 8vw, 7rem); }
+.screen canvas, .screen > .label, .film-line { display: none; }
+.scenes { display: grid; gap: clamp(3.5rem, 7vw, 6rem); margin-top: 1rem; }
+.scenes li { display: grid; gap: .9rem; }
+.scenes p { font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.45; }
+.stills { order: -1; display: grid; gap: 1rem; }
+.stills figure { position: relative; }
+.stills .label { position: absolute; top: .75rem; left: .75rem; }
+.stills img { width: 100%; border-radius: 10px; }
+.me { display: grid; gap: 1.5rem; padding: clamp(3.5rem, 7vw, 6rem) var(--gutter) 0; background: var(--sage); color: var(--ink); }
+.me img { width: min(100%, 22rem); border-radius: 10px; }
+.me .label { margin-top: .6rem; }
+
+/* With motion: one sticky frame, and film.js draws the picture that matches the scroll. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .film:not(.flat) {
+    height: 500vh;
+    --low: 3.5rem; /* where the words sit */
+    .film-frame { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; container-type: size; }
+    .film-skip { position: absolute; z-index: 3; right: var(--gutter); bottom: var(--low); }
+    .film-skip::after { content: ''; position: absolute; inset: -.5rem; } /* a larger target for fingers */
+    .screen { position: absolute; inset: 0; z-index: 1; padding: 0; background: var(--ink); }
+    .screen::before, .screen::after { content: ''; position: absolute; inset: auto 0 0; height: 62%; }
+    .screen::before { opacity: var(--dark, 1); background: linear-gradient(#0e2a2500, #0e2a25cc 48%, #0e2a25f5 78%); }
+    .screen::after { opacity: var(--pale, 0); background: linear-gradient(#e2ebe500, #e2ebe5cc 48%, #e2ebe5f5 78%); }
+    canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .screen > .label { display: block; position: absolute; z-index: 2; top: 1.25rem; left: var(--gutter); }
+    .scenes { margin: 0; }
+    .scenes li, .me .display { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: var(--low); }
+    .scenes li + li { opacity: 0; }
+    .scenes li:last-child { color: var(--ink); }
+    .stills { display: none; }
+    .film-line { display: block; position: absolute; inset: 0; z-index: 2; border-left: 4px solid var(--pine); opacity: 0; pointer-events: none; }
+    /* The real face sits exactly where the modelled one was: --s is one pixel of the film, --w the width of the photo,
+       --y the height of the eyes in the film, measured from its middle. */
+    .me { position: absolute; inset: 0; z-index: 0; padding: 0; --s: max(100cqw / 1600, 100cqh / 900); --w: calc(361 * var(--s)); --y: calc(-128 * var(--s)); }
+    &.tall .me { --s: max(100cqw / 720, 100cqh / 960); --w: calc(383 * var(--s)); --y: calc(-138 * var(--s)); }
+    .me figure { position: absolute; left: calc(50% - .505 * var(--w)); top: calc(50% + var(--y) - .333 * var(--w)); width: var(--w); }
+    .me img { width: 100%; }
+    @media (max-width: 55.99rem) {
+      height: 360vh;
+      --low: calc(100lvh - 100svh + 6rem); /* above the bar with the CV */
+      .film-skip { top: 1.25rem; bottom: auto; }
+    }
+  }
+}
+
+.results ul { margin-top: clamp(2.5rem, 5vw, 4rem); border-top: 1.5px solid var(--ink); }
+.results li { display: grid; gap: .75rem 2.5rem; align-items: center; padding-block: 1.5rem; border-bottom: 1.5px solid var(--line); }
+.results .place, .lists .place { display: block; }
+.figure { font: 600 clamp(3rem, 5vw, 4.5rem)/1 var(--big); letter-spacing: -.04em; white-space: nowrap; }
+.bar { width: 100%; height: 1rem; border-radius: 3px; }
+.before { fill: var(--raw); }
+.after { fill: var(--pine); }
+.cubes { display: flex; gap: .6rem; }
+.cubes i { width: 1.6rem; height: 1.6rem; border-radius: 3px; background: var(--pine); }
+
+.mission .display { max-width: 15em; font-size: clamp(2.6rem, 6.4vw, 7rem); }
+.mission > .lead { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.pillars { display: grid; gap: 3rem 2rem; margin: clamp(3.5rem, 7vw, 6rem) 0 1.5rem; }
+.pillars li { display: grid; gap: .75rem; align-content: start; }
+.pillars img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: .5rem; }
 .section-head { display: grid; gap: 1rem; }
 .project { display: grid; gap: 2rem; padding-top: clamp(3.5rem, 7vw, 6rem); }
 .project-text > * + * { margin-top: 1.25rem; }
@@ -79,8 +156,25 @@ main > section:not(.hero) { padding: clamp(5rem, 11vw, 9rem) var(--gutter) 0; }
 .split .control { background: var(--mist); }
 .split dd { font-weight: 550; line-height: 1.45; }
 
+/* What the visitor types on one side of the gate, what the AI would receive on the other. */
+.demo { display: grid; gap: 1.25rem; }
+.demo h4 { font: 600 clamp(1.6rem, 2.6vw, 2.25rem)/1.15 var(--big); letter-spacing: -.02em; }
+.panes { display: grid; }
+.panes > * { display: grid; gap: .75rem; align-content: start; min-width: 0; padding: clamp(1rem, 2vw, 1.75rem); font-weight: 600; }
+.panes label { background: var(--mist); border-radius: 14px 14px 0 0; }
+.panes textarea { width: 100%; min-height: 9rem; padding: 0; border: 0; resize: vertical; field-sizing: content; background: none; color: inherit; font: 400 1.0625rem/1.7 'Radio Canada Variable', system-ui, sans-serif; }
+.panes textarea:focus-visible { outline-offset: .5rem; }
+.seen { background: var(--ink); color: var(--mist); border-radius: 0 0 14px 14px; }
+.masked { font-weight: 400; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.masked mark { padding: .05em .35em; border-radius: 4px; background: var(--mint); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.blocked .masked { color: var(--coral); font-weight: 600; }
+.demo .controls { margin: 0; }
+.note { max-width: 48em; color: var(--moss); }
+@media (scripting: none) { .demo { display: none; } }
+
 /* Architecture diagrams: HTML nodes on a grid, lines drawn by arch.js */
-.arch { --sun: #ffc65c; --mint: #7ff0c6; --coral: #ff7a66; --ice: #a9d8ff; background: var(--ink); color: var(--mist); border-radius: 14px; padding: clamp(1rem, 2.6vw, 2.5rem); }
+.arch, .demo { --sun: #ffc65c; --mint: #7ff0c6; --coral: #ff7a66; --ice: #a9d8ff; }
+.arch { background: var(--ink); color: var(--mist); border-radius: 14px; padding: clamp(1rem, 2.6vw, 2.5rem); }
 .arch figcaption { font-weight: 600; margin-bottom: 1rem; }
 .map { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); gap: 1.9rem .9rem; }
 .node { position: relative; z-index: 1; display: grid; align-content: center; gap: .1rem; min-width: 0; min-height: 4.25rem; padding: .85rem .5rem .6rem; border: 1.5px solid #4a6d65; border-radius: 8px; background: #17382f; line-height: 1.3; transition: border-color .3s, box-shadow .3s; }
@@ -125,6 +219,26 @@ main > section:not(.hero) { padding: clamp(5rem, 11vw, 9rem) var(--gutter) 0; }
 .arch-extract .map { grid-template-areas: "pdf pdf" "main main" "valid fall" "rev rev"; gap: 1.9rem 2rem; }
 .arch-bank .map { grid-template-areas: "docs docs" "ner ner" "index index" "gpt rbac" "log rbac" "team team"; gap: 1.9rem 1.5rem; }
 
+.fold summary { margin-bottom: .5rem; padding-block: .6rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pine); text-underline-offset: .22em; }
+
+.lists { display: grid; gap: 3rem clamp(2.5rem, 6vw, 6rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+.lists ul { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.lists li { position: relative; padding-left: 2rem; font-size: 1.125rem; font-weight: 550; line-height: 1.4; }
+.lists li::before { content: ''; position: absolute; left: 0; top: .2em; width: 1rem; height: 1rem; border: 2px solid var(--pine); border-radius: 2px; background: var(--pine); }
+.lists .place { font-size: 1.0625rem; font-weight: 400; }
+.learn li::before { background: none; } /* an empty place, still to fill */
+.community { max-width: 48em; margin-top: 3rem; }
+
+.story { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.story ol { display: grid; margin-top: 1.75rem; }
+.story li { position: relative; padding: 0 0 2rem 1.75rem; border-left: 1.5px solid var(--ink); }
+.story li:last-child { padding-bottom: 0; }
+.story li::before { content: ''; position: absolute; left: calc(-.45rem - .75px); top: .4rem; width: .9rem; height: .9rem; border-radius: 2px; background: var(--ink); }
+.story li:last-child::before { background: var(--pine); }
+
+.cta { position: fixed; z-index: 4; inset: auto 0 0; display: grid; grid-auto-flow: column; gap: .5rem; padding: .6rem var(--gutter) calc(.6rem + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--line); background: var(--sage); text-align: center; transition: transform .25s, visibility .25s; }
+.cta:not(.on) { visibility: hidden; transform: translateY(100%); }
+
 .work { margin-top: clamp(3rem, 6vw, 4.5rem); }
 .job { display: grid; gap: 2rem; padding-top: 2.5rem; }
 .job + .job { margin-top: 3.5rem; border-top: 1.5px solid var(--line); }
@@ -160,10 +274,33 @@ main > section.contact { display: grid; gap: 2rem; align-items: center; margin-t
 .contact :focus-visible { outline-color: var(--mist); }
 .mail { font: 600 clamp(1.25rem, 3vw, 2rem)/1.3 var(--big); margin-bottom: 1.25rem; overflow-wrap: anywhere; }
 footer { padding: 1.5rem var(--gutter) 2rem; color: var(--moss); }
-footer p { max-width: 44em; margin-top: .75rem; }
+footer p { max-width: 44em; }
+footer details { margin-top: .75rem; }
+footer details p { margin-top: .75rem; }
 summary { cursor: pointer; padding-block: .25rem; width: fit-content; }
 
+@media (max-width: 55.99rem) {
+  html { scroll-padding-bottom: 5.5rem; }
+  .say { bottom: 4.25rem; } /* above the bar with the CV */
+  .pillars img { aspect-ratio: 16 / 9; }
+}
 @media (min-width: 56rem) {
+  .stills { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .results li { grid-template-columns: 12.5rem 1fr minmax(0, 23rem); }
+  .mission > .lead { margin-left: 41%; }
+  .pillars { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto 1fr auto; }
+  .pillars li { grid-row: span 4; grid-template-rows: subgrid; }
+  .panes { grid-template-columns: 1fr 1fr; }
+  .panes label { border-radius: 14px 0 0 14px; }
+  .seen { border-radius: 0 14px 14px 0; }
+  .fold summary { display: none; }
+  .lists { grid-template-columns: 1.3fr 1fr; }
+  .story ol { grid-template-columns: repeat(5, 1fr); column-gap: 0; }
+  .story li { padding: 1.5rem 1.5rem 0 0; border: 0; border-top: 1.5px solid var(--ink); }
+  .story li::before { left: 0; top: calc(-.45rem - .75px); }
+  .cta { inset: 1rem calc(var(--gutter) - .4rem) auto auto; padding: .4rem; border: 1.5px solid var(--line); border-radius: 10px; }
+  .cta:not(.on) { transform: translateY(-160%); }
+  .cta .button { padding-block: .65rem; }
   .hero { min-height: min(100svh - 6.5rem, 54rem); display: flex; flex-direction: column; }
   .stage { flex: 1; display: flex; align-items: flex-end; }
   .stage canvas { position: absolute; inset: -5rem 0 0; height: calc(100% + 5rem); }
@@ -191,7 +328,7 @@ summary { cursor: pointer; padding-block: .25rem; width: fit-content; }
   .skills { grid-template-columns: 1fr 1fr; }
   .awards { grid-template-columns: 1.35fr 1fr; align-items: start; }
   .awards .rows li { grid-template-columns: 3.5rem 1fr; }
-  main > .contact { grid-template-columns: auto 1fr; gap: clamp(3rem, 7vw, 7rem); }
+  main > section.contact { grid-template-columns: auto 1fr; gap: clamp(3rem, 7vw, 7rem); }
 }
 @media (min-width: 78rem) {
   .job { grid-template-columns: 1fr 1.75fr; gap: clamp(2rem, 4vw, 4rem); align-items: start; }
@@ -199,5 +336,8 @@ summary { cursor: pointer; padding-block: .25rem; width: fit-content; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .stage canvas, .node { transition: none; }
+  .stage canvas, .node, .cta { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; } /* French to English as a soft cross-fade */
 }

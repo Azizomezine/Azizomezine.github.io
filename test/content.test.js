@@ -11,7 +11,14 @@ test('French and English have the same structure', () => assert.deepEqual(shape(
 
 for (const t of [fr, en]) {
   const html = head(t) + page(t);
-  test(`${t.lang}: no language level codes, no phone number`, () => assert.doesNotMatch(html + cv(t), /\b[ABC][12]\b|(\d\d ){4}\d\d/));
+  test(`${t.lang}: no language level codes, no real phone number`, () => {
+    const all = html + cv(t);
+    assert.doesNotMatch(all, /\b[ABC][12]\b|\+\d[\d\s().-]{7,}/);
+    // The demo may only show numbers that Arcep keeps for fiction.
+    for (const [number] of all.matchAll(/(?:\d\d[\s.]){4}\d\d/g)) assert.match(number, /^(01.99.00|02.61.91|03.53.01|04.65.71|05.36.49|06.39.98)/);
+  });
+  test(`${t.lang}: nothing the security policy would block`, () => assert.doesNotMatch(html, /\sstyle=|\son\w+=|<script(?![^>]*\ssrc=)|data:image/));
+  test(`${t.lang}: the first places add up`, () => assert.equal(t.background.awardList.filter((prize) => /^1(re|st) place/.test(prize[2])).length, t.results.first[0]));
   test(`${t.lang}: no missing values`, () => assert.doesNotMatch(html, /undefined|\[object|NaN/));
   test(`${t.lang}: every diagram step follows a drawn line`, () => {
     for (const d of Object.values(diagrams[t.lang]).filter((x) => x.edges)) {
@@ -21,7 +28,7 @@ for (const t of [fr, en]) {
     }
   });
   test(`${t.lang}: local files and anchors exist`, () => {
-    for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    for (const [, url] of html.matchAll(/(?:src|href|srcset)="([^"]+)"/g)) {
       if (url.startsWith('#')) assert.ok(html.includes(`id="${url.slice(1)}"`), url);
       else if (/^\/.+\.\w+$/.test(url)) assert.ok(existsSync('public' + url), url);
       else assert.match(url, /^(https:|mailto:|\/(en\/)?$)/);

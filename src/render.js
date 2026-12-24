@@ -1,10 +1,16 @@
 import { fr, en, links, site } from './content.js';
+import { mask } from './mask.js';
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-  // Curly apostrophes, and no line break before French punctuation or inside numbers.
-  .replace(/'/g, '’').replace(/ ([:?!;%$])/g, '\u00a0$1').replace(/(\d) (?=\d{3})/g, '$1\u00a0');
+// Curly apostrophes, and no line break before French punctuation or inside numbers.
+const type = (s) => s.replace(/'/g, '’').replace(/ ([:?!;%$])/g, '\u00a0$1').replace(/(\d) (?=\d{3})/g, '$1\u00a0');
+const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const esc = (s) => html(type(s));
 const each = (list, fn) => list.map(fn).join('');
 const ext = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
+// One box per word, so motion.js can move them. data-w keeps room for the word in bold.
+const words = (s) => esc(s).split(' ').map((w) => `<span class="w" data-w="${w}">${w}</span>`).join(' ');
+// Pictures of the film: 8 per second for computers, 4 for phones.
+const still = (set, second) => `/assets/film/${set}/${String(second * { d: 8, m: 4 }[set] + 1).padStart(3, '0')}.webp`;
 
 export const head = (t) => `
 <title>${esc(t.title)}</title>
@@ -30,6 +36,69 @@ const arch = (t, d) => `
   <ul class="legend" aria-hidden="true">${each(Object.entries(t.legend), ([kind, text]) => `<li><i class="${kind}"></i>${esc(text)}</li>`)}</ul>
 </figure>`;
 
+const film = (t) => `
+<div class="band" aria-hidden="true"></div>
+<section id="film" class="film" aria-label="${esc(t.film.name)}">
+  <div class="film-frame">
+    <a class="film-skip" href="#${t.results.id}">${esc(t.film.skip)}</a>
+    <div class="screen">
+      <canvas aria-hidden="true"></canvas>
+      <p class="label">${esc(t.film.label)}</p>
+      <ol class="scenes">${each(t.film.scenes, ([title, text, stills]) => `<li><h2 class="display">${words(title)}</h2><p>${esc(text)}</p><div class="stills">${each(stills, ([second, alt]) => `<figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="${still('m', second)}" width="720" height="960"><img src="${still('d', second)}" width="1600" height="900" alt="${esc(alt)}" loading="lazy"></picture><figcaption class="label">${esc(t.film.still)}</figcaption></figure>`)}</div></li>`)}</ol>
+    </div>
+    <div class="me">
+      <figure><img src="/portrait.webp" width="450" height="450" alt="${esc(t.contact.portrait)}" loading="lazy"><figcaption class="label">${esc(t.film.real)}</figcaption></figure>
+      <p class="display">${words(t.film.end)}</p>
+    </div>
+    <i class="film-line" aria-hidden="true"></i>
+  </div>
+</section>`;
+
+const results = ({ id, title, legend, items, first }, percent) => `
+<section id="${id}" class="results">
+  <div class="section-head"><h2>${esc(title)}</h2><p>${esc(legend)}</p></div>
+  <ul>
+    ${each(items, ([less, text, where]) => `<li><b class="figure">−${less}${percent}</b><svg class="bar" aria-hidden="true"><rect class="before" width="100%" height="100%"/><rect class="after" width="${100 - less}%" height="100%"/></svg><p>${esc(text)}<span class="place">${esc(where)}</span></p></li>`)}
+    <li><b class="figure">${first[0]}</b><span class="cubes" aria-hidden="true">${'<i></i>'.repeat(first[0])}</span><p>${esc(first[1])}<span class="place">${esc(first[2])}</span></p></li>
+  </ul>
+</section>`;
+
+const mission = ({ title, text, caption, pillars }) => `
+<section class="mission">
+  <h2 class="display">${words(title)}</h2>
+  <p class="lead">${esc(text)}</p>
+  <ul class="pillars">${each(pillars, ([name, what, proof, href, second]) => `<li><img src="${still('d', second)}" width="1600" height="900" alt="" loading="lazy"><h3>${esc(name)}</h3><p>${esc(what)}</p><p class="links">${ext(href, proof)}</p></li>`)}</ul>
+  <p class="place">${esc(caption)}</p>
+</section>`;
+
+const demo = (d) => {
+  // The demo masks exactly the text shown in its box, so the first result is already in the page.
+  const text = type(d.text), { parts } = mask(text), count = parts.filter((p) => p.kind).length;
+  return `
+<div class="demo" data-demo="${esc(JSON.stringify({ order: d.order, hidden: d.hidden, found: d.found, none: d.none, trap: d.trapText }))}">
+  <h4>${esc(d.title)}</h4>
+  <div class="panes">
+    <label>${esc(d.typed)}<textarea rows="7" maxlength="2000" spellcheck="false" autocomplete="off" data-lenis-prevent>${html(text)}</textarea></label>
+    <div class="seen">${esc(d.seen)}<p class="masked">${each(parts, (p) => p.kind ? `<mark>${html(p.alias)}</mark>` : html(p.text))}</p></div>
+  </div>
+  <div class="controls"><button type="button" class="trap">${esc(d.trap)}</button><button type="button" class="quiet again">${esc(d.again)}</button><output class="found">${count} ${esc(d.found[1])}</output></div>
+  <p class="note">${esc(d.note)}</p>
+</div>`;
+};
+
+const actions = (t) => `<p class="actions"><a class="button" href="${t.cv}" download>${esc(t.hero.cv)}</a><a class="button quiet" href="${links.email}">${esc(t.hero.mail)}</a></p>`;
+
+const team = (t) => `
+<section class="team">
+  <h2>${esc(t.team.title)}</h2>
+  <div class="lists">
+    <div><h3>${esc(t.team.done[0])}</h3><ul>${each(t.team.done[1], ([what, where]) => `<li>${esc(what)}<span class="place">${esc(where)}</span></li>`)}</ul></div>
+    <div class="learn"><h3>${esc(t.team.learn[0])}</h3><ul>${each(t.team.learn[1], (what) => `<li>${esc(what)}</li>`)}</ul></div>
+  </div>
+  <p class="community">${esc(t.team.community)}</p>
+  ${actions(t)}
+</section>`;
+
 const project = (t) => (p) => `
 <article class="project${p.diagram ? ' wide' : ''}">
   <div class="project-text">
@@ -43,11 +112,12 @@ const project = (t) => (p) => `
     ${p.note ? `<p class="links"><span>${esc(p.note)}</span></p>` : ''}
   </div>
   ${p.diagram ? arch(t.diagrams, p.diagram) : ''}
+  ${p.demo ? demo(p.demo) : ''}
   ${p.image ? `<img src="${p.image[0]}" width="${p.image[1]}" height="${p.image[2]}" alt="${esc(p.image[3])}" loading="lazy">` : ''}
 </article>`;
 
 const job = (t) => (j) => `
-<article class="job">
+<article class="job" id="${j.id}">
   <div class="job-text">
     <p class="date">${esc(j.date)}</p>
     <h4>${esc(j.company)}</h4>
@@ -56,7 +126,7 @@ const job = (t) => (j) => `
     <p>${esc(j.text)}</p>
     <ul>${each(j.points, (x) => `<li>${esc(x)}</li>`)}</ul>
   </div>
-  <div class="job-view">${arch(t.diagrams, j.diagram)}<p class="meta">${esc(j.stack)}</p></div>
+  <div class="job-view"><details class="fold" open><summary>${esc(t.background.open)}</summary>${arch(t.diagrams, j.diagram)}</details><p class="meta">${esc(j.stack)}</p></div>
 </article>`;
 
 const rows = (list) => `<ol class="rows">${each(list, ([date, role, place, text]) => `<li><span class="date">${esc(date)}</span><div><h4>${esc(role)}</h4><p class="place">${esc(place)}</p>${text ? `<p>${esc(text)}</p>` : ''}</div></li>`)}</ol>`;
@@ -74,7 +144,7 @@ export const page = (t) => {
     <div class="pitch">
       <h1>${esc(t.hero.h1).replace(/\S+-\S+/, '<span class="whole">$&</span>')}</h1>
       <p class="lead">${esc(t.hero.intro)}</p>
-      <p class="actions"><a class="button" href="${t.cv}" download>${esc(t.hero.cv)}</a><a class="button quiet" href="${links.email}">${esc(t.hero.mail)}</a></p>
+      ${actions(t)}
       <p class="links">${ext(links.github, 'GitHub')}${ext(links.linkedin, 'LinkedIn')}</p>
     </div>
     <figure class="stage" data-count='${JSON.stringify(t.scene.count)}' data-pause="${esc(t.scene.pause)}" data-play="${esc(t.scene.play)}">
@@ -90,14 +160,19 @@ export const page = (t) => {
     </figure>
   </section>
   <dl class="facts">${each(t.facts, ([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)}</dl>
+  ${film(t)}
+  ${results(t.results, t.lang === 'fr' ? '\u00a0%' : '%')}
+  ${mission(t.mission)}
 
   <section id="${t.projects.id}">
     <div class="section-head"><h2>${esc(t.projects.title)}</h2><p class="lead">${esc(t.projects.intro)}</p></div>
     ${each(t.projects.items, project(t))}
   </section>
+  ${team(t)}
 
   <section id="${b.id}">
     <h2>${esc(b.title)}</h2>
+    <div class="story"><h3>${esc(b.story[0])}</h3><ol>${each(b.story[1], ([year, title, text]) => `<li><span class="date">${year}</span><h4>${esc(title)}</h4><p>${esc(text)}</p></li>`)}</ol></div>
     <h3 class="work">${esc(b.work)}</h3>
     ${each(b.jobs, job(t))}
     <div class="block"><h3>${esc(b.earlier)}</h3>${rows(b.others)}</div>
@@ -123,7 +198,8 @@ export const page = (t) => {
     </div>
   </section>
 </main>
-<footer><details><summary>${esc(t.legal[0])}</summary><p>${esc(t.legal[1])}</p></details></footer>`;
+<p class="cta"><a class="button" href="${t.cv}" download>CV (PDF)</a><a class="button quiet" href="${links.email}">${esc(t.hero.mail)}</a></p>
+<footer><p>${esc(t.honest)}</p><details><summary>${esc(t.legal[0])}</summary><p>${esc(t.legal[1])}</p><p>${ext('/licences.txt', t.legal[2])}</p></details></footer>`;
 };
 
 // The CV follows the design and rules agreed with the CY Tech adviser: one page, sober, security terms in bold.

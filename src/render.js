@@ -67,8 +67,8 @@ const mission = ({ title, text, caption, pillars }) => `
 <section class="mission">
   <h2 class="display">${words(title)}</h2>
   <p class="lead">${esc(text)}</p>
-  <ul class="pillars">${each(pillars, ([name, what, proof, href, second]) => `<li><img src="${still('d', second)}" width="1600" height="900" alt="" loading="lazy"><h3>${esc(name)}</h3><p>${esc(what)}</p><p class="links">${ext(href, proof)}</p></li>`)}</ul>
   <p class="place">${esc(caption)}</p>
+  <ul class="pillars">${each(pillars, ([name, what, proof, href, second]) => `<li><img src="${still('d', second)}" width="1600" height="900" alt="" loading="lazy"><h3>${esc(name)}</h3><p>${esc(what)}</p><p class="links">${ext(href, proof)}</p></li>`)}</ul>
 </section>`;
 
 const demo = (d) => {

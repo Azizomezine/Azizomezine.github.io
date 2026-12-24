@@ -143,7 +143,8 @@ main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
 
 .mission .display { max-width: 15em; font-size: clamp(2.6rem, 6.4vw, 7rem); }
 .mission > .lead { margin-top: clamp(2rem, 4vw, 3.5rem); }
-.pillars { display: grid; gap: 3rem 2rem; margin: clamp(3.5rem, 7vw, 6rem) 0 1.5rem; }
+.mission > .place { margin-top: clamp(3.5rem, 7vw, 6rem); }
+.pillars { display: grid; gap: 3rem 2rem; margin-top: 1rem; }
 .pillars li { display: grid; gap: .75rem; align-content: start; }
 .pillars img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: .5rem; }
 .section-head { display: grid; gap: 1rem; }

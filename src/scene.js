@@ -2,6 +2,7 @@ import {
   BoxGeometry, Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial,
   Object3D, OctahedronGeometry, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShadowMaterial, Vector3, WebGLRenderer,
 } from 'three';
+import { breathe } from './breathe.js';
 
 // Requests drift in from the left without order, cross the gate at x = 0, and leave as a regular lattice.
 // Attacks (red) reach the gate and are thrown back.
@@ -23,6 +24,8 @@ export async function createScene(canvas, { onBlocked, still }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // the shadows come in a second step
+  await breathe();
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
@@ -162,7 +165,7 @@ export async function createScene(canvas, { onBlocked, still }) {
     view.x += (view.px - view.x) * ease;
     view.y += (view.py - view.y) * ease;
     const yaw = view.yaw + view.drag + view.x * 0.14;
-    const r = camera.aspect < 1 ? 25 : 20;
+    const r = camera.aspect < 1 ? 25 : 20 * Math.max(1, 1.6 / camera.aspect); // further away on squarer screens, clear of the text
     camera.position.set(Math.sin(yaw) * r, 5.2 - view.y * 1.3, Math.cos(yaw) * r);
     camera.lookAt(0, 0, 0);
   }
@@ -175,7 +178,7 @@ export async function createScene(canvas, { onBlocked, still }) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Wide layout: slide the scene right, clear of the text.
-    if (w >= 896) camera.setViewOffset(w, h, -w * 0.22, -h * 0.07, w, h);
+    if (w >= 896) camera.setViewOffset(w, h, -w * (w < 1280 ? 0.25 : 0.22), -h * 0.07, w, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     aim(1);
@@ -199,9 +202,14 @@ export async function createScene(canvas, { onBlocked, still }) {
   placeCubes(time);
   if (still) attacks.slice(0, 7).forEach((a) => Object.assign(a, { live: true, hit: true, life: 1, spin: rand(0, 6), x: rand(-1.6, -0.4), y: rand(-1.9, 1.9), z: rand(-1.9, 1.9) }));
   moveAttacks(0);
+  await breathe();
   await renderer.compileAsync(scene, camera); // keeps the page responsive while shaders compile
-  new ResizeObserver(resize).observe(canvas);
+  await breathe();
   resize();
+  await breathe();
+  renderer.shadowMap.autoUpdate = true;
+  draw();
+  new ResizeObserver(resize).observe(canvas);
   // The figure comes once the cubes are on screen, and the scene works without it.
   addFigure().catch((error) => console.warn('3D figure unavailable', error));
 

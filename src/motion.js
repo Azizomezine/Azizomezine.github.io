@@ -2,17 +2,21 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { breathe } from './breathe.js';
 import { createFilm } from './film.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // Where words wait before they fall into line: right and down in ems, turn in degrees. Fixed, so every visitor sees the same page.
 const MESS = [[-0.32, 0.24, -9], [0.22, -0.36, 7], [-0.12, 0.3, 11], [0.3, 0.12, -6], [-0.2, -0.4, 5], [0.12, 0.28, -12], [0.26, -0.24, 10]];
-const settle = (timeline, block, at, length) => block.querySelectorAll('.w').forEach((word, i, { length: count }) => {
-  const [right, down, turn] = MESS[i % MESS.length], ems = (n) => () => n * parseFloat(getComputedStyle(word).fontSize);
-  timeline.fromTo(word, { x: ems(right), y: ems(down), rotation: turn, fontWeight: 400 },
-    { x: 0, y: 0, rotation: 0, fontWeight: 700, ease: 'power3.out', duration: length * 0.6, immediateRender: true }, at + length * 0.4 * i / count);
-});
+function settle(timeline, block, at, length) {
+  const list = block.querySelectorAll('.w'), em = parseFloat(getComputedStyle(list[0]).fontSize);
+  list.forEach((word, i) => {
+    const [right, down, turn] = MESS[i % MESS.length];
+    timeline.fromTo(word, { x: right * em, y: down * em, rotation: turn, fontWeight: 400 },
+      { x: 0, y: 0, rotation: 0, fontWeight: 700, ease: 'power3.out', duration: length * 0.6, immediateRender: true }, at + length * 0.4 * i / list.length);
+  });
+}
 
 // Positions are percentages of the film's scroll. The pictures use the first 86, then the gate line uncovers the real photo.
 const PICTURES = 86;
@@ -29,7 +33,7 @@ function playFilm(root) {
     const timeline = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+        trigger: root, start: 'top top', end: 'bottom bottom', scrub: true,
         onUpdate: ({ progress }) => film.show(progress * 100 / PICTURES),
         onToggle: ({ isActive }) => film.rest(!isActive),
       },
@@ -58,8 +62,11 @@ function playFilm(root) {
   return film.draw;
 }
 
-export function startMotion() {
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+export async function startMotion() {
+  const media = gsap.matchMedia();
+  const step = (run) => breathe().then(() => media.add('(prefers-reduced-motion: no-preference)', run));
+
+  await step(() => {
     const lenis = new Lenis({ anchors: true });
     lenis.on('scroll', ScrollTrigger.update);
     const root = document.querySelector('.film');
@@ -68,15 +75,18 @@ export function startMotion() {
     const tick = (time) => { lenis.raf(time * 1000); draw(); };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+  });
 
+  await step(() => {
     // Results start as they were before, then shrink to what is left.
     const results = { trigger: '.results ul', start: 'top 75%', once: true };
     gsap.from('.results .after', { attr: { width: '100%' }, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: results });
     gsap.from('.cubes i', { y: -48, rotation: (i) => MESS[i][2] * 5, opacity: 0, duration: 0.6, stagger: 0.09, delay: 0.4, ease: 'power3.out', scrollTrigger: { ...results } });
+  });
 
+  await step(() => {
     const statement = document.querySelector('.mission .display');
-    settle(gsap.timeline({ scrollTrigger: { trigger: statement, start: 'top 85%', end: 'bottom 50%', scrub: true, invalidateOnRefresh: true } }), statement, 0, 1);
-
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    settle(gsap.timeline({ scrollTrigger: { trigger: statement, start: 'top 85%', end: 'bottom 50%', scrub: true } }), statement, 0, 1);
   });
 }

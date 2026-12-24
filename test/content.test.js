@@ -9,6 +9,10 @@ const shape = (v) => Array.isArray(v) ? v.map(shape) : v && typeof v === 'object
 
 test('French and English have the same structure', () => assert.deepEqual(shape(fr), shape(en)));
 
+// Every number a visitor reads as a claim. A new one has to be checked against the CV before it goes here.
+const APPROVED = '1 2 3 3.1 4 5 7 8 10 12 40 47 50 53 70 75 81 87 88 89 92 100 866 1000 1300 2400 7500 10000 94107 2020 2022 2023 2024 2025 2026 2027'.split(' ');
+const read = (html) => html.replace(/<div class="panes"[\s\S]*?<div class="controls"|<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
+
 for (const t of [fr, en]) {
   const html = head(t) + page(t);
   test(`${t.lang}: no language level codes, no real phone number`, () => {
@@ -18,6 +22,9 @@ for (const t of [fr, en]) {
     for (const [number] of all.matchAll(/(?:\d\d[\s.]){4}\d\d/g)) assert.match(number, /^(01.99.00|02.61.91|03.53.01|04.65.71|05.36.49|06.39.98)/);
   });
   test(`${t.lang}: nothing the security policy would block`, () => assert.doesNotMatch(html, /\sstyle=|\son\w+=|<script(?![^>]*\ssrc=)|data:image/));
+  test(`${t.lang}: every number was checked`, () => {
+    for (const [number] of read(page(t)).matchAll(/(?<![\p{L}\d-])\d+(?:[\s,.]\d+)*(?![\p{L}\d])/gu)) assert.ok(APPROVED.includes(number.replace(/[\s,]/g, '')), number);
+  });
   test(`${t.lang}: the first places add up`, () => assert.equal(t.background.awardList.filter((prize) => /^1(re|st) place/.test(prize[2])).length, t.results.first[0]));
   test(`${t.lang}: no missing values`, () => assert.doesNotMatch(html, /undefined|\[object|NaN/));
   test(`${t.lang}: every diagram step follows a drawn line`, () => {

@@ -1,6 +1,6 @@
 import {
   BoxGeometry, Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial,
-  Object3D, OctahedronGeometry, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, WebGLRenderer,
+  Object3D, OctahedronGeometry, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShadowMaterial, Vector3, WebGLRenderer,
 } from 'three';
 
 // Requests drift in from the left without order, cross the gate at x = 0, and leave as a regular lattice.
@@ -11,6 +11,7 @@ const COUNT = ROWS * DEPTH * LAYERS;
 const LENGTH = LAYERS * STEP;
 const ATTACKS = 48;
 const GATE = { h: 5.2, d: 5.2, t: 0.12 };
+const FIGURE = { size: 1.15, turn: -1.05 }; // turned towards the incoming data, half towards the visitor
 
 const PENDING = new Color('#9fb3aa'), PASSED = new Color('#0f5c4c');
 const FRAME = new Color('#0e2a25'), ALERT = new Color('#d8412f');
@@ -123,6 +124,39 @@ export async function createScene(canvas, { onBlocked, still }) {
     }
   }
 
+  // Aziz in 3D, beside the gate: watches the visitor, and raises a hand while attacks are being stopped.
+  let aziz, head, arm, age = 0, raised = 0;
+  const hinge = new Vector3(), outward = new Quaternion();
+  async function addFigure() {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const { scene: figure } = await new GLTFLoader().loadAsync('/assets/aziz.glb');
+    figure.traverse((o) => { o.castShadow = o.receiveShadow = true; });
+    figure.position.set(-0.9, -GATE.h / 2, 4.7);
+    figure.rotation.y = FIGURE.turn;
+    head = figure.getObjectByName('head');
+    head.rotation.order = 'YXZ'; // turn first, then tip
+    arm = figure.getObjectByName('arm_right');
+    hinge.fromArray(arm.userData.axis).normalize();
+    await renderer.compileAsync(figure, camera, scene);
+    aziz = figure;
+    moveFigure(still ? 10 : 0);
+    scene.add(aziz);
+    draw();
+  }
+  function moveFigure(dt) {
+    if (!aziz) return;
+    age += dt;
+    aziz.scale.setScalar(FIGURE.size * smooth(-0.01, 0.6, age)); // grows into place, like the cubes
+    const look = Math.max(-0.7, Math.min(0.7, view.yaw + view.drag - FIGURE.turn + view.x * 0.35));
+    head.rotation.y += (look - head.rotation.y) * Math.min(1, dt * 5);
+    head.rotation.x += (view.y * 0.06 - 0.06 - head.rotation.x) * Math.min(1, dt * 5); // the neck allows 7 degrees
+    const alarm = heat > 0 || attacks.some((a) => a.live && !a.hit && a.x > -3.5);
+    raised = Math.max(0, Math.min(1, raised + (alarm ? dt / 0.35 : -dt / 0.8)));
+    const lift = smooth(0, 1, raised); // the arm rises out to the side, never straight ahead
+    outward.setFromAxisAngle(Object3D.DEFAULT_UP, -0.8 * Math.sin(Math.PI * lift));
+    arm.quaternion.setFromAxisAngle(hinge, 2.62 * lift).premultiply(outward);
+  }
+
   const view = { yaw: -0.62, drag: 0, px: 0, py: 0, x: 0, y: 0 };
   function aim(ease) {
     view.x += (view.px - view.x) * ease;
@@ -157,6 +191,7 @@ export async function createScene(canvas, { onBlocked, still }) {
     if ((next -= dt) < 0) { attack(1); next = rand(3, 5); }
     placeCubes(time);
     moveAttacks(dt);
+    moveFigure(dt);
     aim(0.06);
     draw();
   }
@@ -167,6 +202,8 @@ export async function createScene(canvas, { onBlocked, still }) {
   await renderer.compileAsync(scene, camera); // keeps the page responsive while shaders compile
   new ResizeObserver(resize).observe(canvas);
   resize();
+  // The figure comes once the cubes are on screen, and the scene works without it.
+  addFigure().catch((error) => console.warn('3D figure unavailable', error));
 
   if (!still) {
     addEventListener('pointermove', (e) => { view.px = (e.clientX / innerWidth) * 2 - 1; view.py = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });

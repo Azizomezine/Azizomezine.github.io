@@ -109,9 +109,9 @@ main > section.film { padding: 0; background: var(--ink); color: var(--mist); }
     .scenes li, .me .display { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: var(--low); }
     .scenes li + li { opacity: 0; }
     /* A veil behind the words, that comes and goes with them. */
-    .scenes li::before { content: ''; position: absolute; z-index: -1; inset: -11rem calc(-1 * var(--gutter)) calc(-1 * var(--low)); background: linear-gradient(#0e2a2500, #0e2a25cc 11rem, #0e2a25f5); }
+    .scenes li::before { content: ''; position: absolute; z-index: -1; --rise: min(11rem, 16vh); inset: calc(-1 * var(--rise)) calc(-1 * var(--gutter)) calc(-1 * var(--low)); background: linear-gradient(#0e2a2500, #0e2a25cc var(--rise), #0e2a25f5); }
     .scenes li:last-child { color: var(--ink); }
-    .scenes li:last-child::before { background: linear-gradient(#e2ebe500, #e2ebe5cc 11rem, #e2ebe5f5); }
+    .scenes li:last-child::before { background: linear-gradient(#e2ebe500, #e2ebe5cc var(--rise), #e2ebe5f5); }
     .stills { display: none; }
     .film-line { display: block; position: absolute; inset: 0; z-index: 2; border-left: 4px solid var(--pine); opacity: 0; pointer-events: none; }
     /* The real face sits exactly where the generated one was: --s is one pixel of the film, --w the width of the photo,

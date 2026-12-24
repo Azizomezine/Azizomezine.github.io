@@ -23,7 +23,7 @@ export const head = (t) => `
 <meta property="og:description" content="${esc(t.description)}">
 <meta property="og:locale" content="${t.lang === 'fr' ? 'fr_FR' : 'en_GB'}">
 <meta property="og:url" content="${site}${t.path}">
-<meta property="og:image" content="${site}/share.png">
+<meta property="og:image" content="${site}/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
 

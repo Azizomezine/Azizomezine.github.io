@@ -60,8 +60,8 @@ export const fr = {
       ['Les données arrivent en vrac.', "Des noms, des notes, des appels. Et parfois un piège.", [
         [1, "Une personne en costume, vue de dos, face à une tempête de blocs gris où se cachent des formes rouges."]]],
       ['Rien ne passe sans contrôle.', "Les noms deviennent des alias. Ce qui est suspect s'arrête là.", [
-        [9.5, "La même personne lève la main, coude plié. Devant, un grand cadre lumineux arrête les blocs et les formes rouges."],
-        [17.5, "À gauche du cadre, le désordre et les formes rouges. À droite, les blocs sont devenus verts et bien rangés."]]],
+        [17, "La même personne lève la main, coude plié. Devant, un grand cadre lumineux arrête les blocs et les formes rouges."],
+        [22, "À gauche du cadre, le désordre et les formes rouges. À droite, les blocs sont devenus verts et bien rangés."]]],
       ["Et c'est une personne qui décide.", "L'IA propose. Quelqu'un vérifie, puis tranche.", [
         [29, "La personne s'est retournée et sourit : c'est Aziz Omezine, dans une image générée par IA. Derrière, tous les blocs sont en ordre."]]],
     ],
@@ -81,9 +81,9 @@ export const fr = {
     text: "Elles craignent les fuites et les erreurs. Je veux construire la partie qui rend l'IA sûre à utiliser : ce qu'elle a le droit de voir, ce qui est vérifié, et qui décide à la fin.",
     caption: 'Images du film, générées par IA à partir de mes photos.',
     pillars: [
-      ['Construire', "Des assistants qui répondent avec leurs sources, à l'écrit comme à la voix, jusqu'en production.", 'Voir le tuteur vocal de Cloudiasys', '#cloudiasys', 23.25],
-      ['Contrôler', "Les noms sont masqués avant l'IA, les accès sont limités, et du code testé vérifie chaque sortie.", 'Voir la pseudonymisation chez ODDO BHF', '#oddo-bhf', 13.5],
-      ['Laisser décider', "L'IA montre l'extrait derrière chaque point. Une personne juge, corrige, puis décide.", 'Voir la relecture chez Darwin Partners', '#darwin-partners', 29],
+      ['Construire', "Des assistants qui répondent avec leurs sources, à l'écrit comme à la voix, jusqu'en production.", 'Voir le tuteur vocal de Cloudiasys', '#cloudiasys', 21.5],
+      ['Contrôler', "Les noms sont masqués avant l'IA, les accès sont limités, et du code testé vérifie chaque sortie.", 'Voir la pseudonymisation chez ODDO BHF', '#oddo-bhf', 17],
+      ['Laisser décider', "L'IA montre l'extrait derrière chaque point. Une personne juge, corrige, puis décide.", 'Voir la relecture chez Darwin Partners', '#darwin-partners', 26.5],
     ],
   },
   projects: {
@@ -342,8 +342,8 @@ export const en = {
       ['Data arrives in a mess.', 'Names, notes, calls. And sometimes a trap.', [
         [1, 'A person in a suit, seen from behind, facing a storm of grey blocks with red shapes hidden among them.']]],
       ['Nothing gets through unchecked.', 'Names become aliases. Anything suspicious stops here.', [
-        [9.5, 'The same person raises a hand, elbow bent. In front, a tall glowing frame stops the blocks and the red shapes.'],
-        [17.5, 'Left of the frame, disorder and red shapes. Right of it, the blocks have turned green and stand in neat rows.']]],
+        [17, 'The same person raises a hand, elbow bent. In front, a tall glowing frame stops the blocks and the red shapes.'],
+        [22, 'Left of the frame, disorder and red shapes. Right of it, the blocks have turned green and stand in neat rows.']]],
       ['And a person decides.', 'The AI suggests. Someone checks, then decides.', [
         [29, 'The person has turned round and smiles: it is Aziz Omezine, in an AI-generated picture. Behind, every block is in order.']]],
     ],
@@ -363,9 +363,9 @@ export const en = {
     text: 'They fear leaks and mistakes. I want to build the part that makes AI safe to use: what it is allowed to see, what gets checked, and who decides in the end.',
     caption: 'Images from the film, AI-generated from my photos.',
     pillars: [
-      ['Build', 'Assistants that answer with their sources, in writing or by voice, all the way to production.', 'See the voice tutor at Cloudiasys', '#cloudiasys', 23.25],
-      ['Check', 'Names are masked before the AI, access is limited, and tested code checks every output.', 'See pseudonymisation at ODDO BHF', '#oddo-bhf', 13.5],
-      ['Keep a person in charge', 'The AI shows the passage behind each point. A person judges, corrects, then decides.', 'See the review step at Darwin Partners', '#darwin-partners', 29],
+      ['Build', 'Assistants that answer with their sources, in writing or by voice, all the way to production.', 'See the voice tutor at Cloudiasys', '#cloudiasys', 21.5],
+      ['Check', 'Names are masked before the AI, access is limited, and tested code checks every output.', 'See pseudonymisation at ODDO BHF', '#oddo-bhf', 17],
+      ['Keep a person in charge', 'The AI shows the passage behind each point. A person judges, corrects, then decides.', 'See the review step at Darwin Partners', '#darwin-partners', 26.5],
     ],
   },
   projects: {

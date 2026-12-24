@@ -42,8 +42,6 @@ function playFilm(root) {
     settle(timeline, first, 1, 11); fade(first, 1, 0, 25);
     fade(second, 0, 1, 28); settle(timeline, second, 29, 11); fade(second, 1, 0, 54);
     fade(third, 0, 1, 63); settle(timeline, third, 64, 11);
-    // The veil behind the words is dark in the fog, then pale in daylight.
-    timeline.fromTo(screen, { '--dark': 1, '--pale': 0 }, { '--dark': 0, '--pale': 1, duration: 7 }, 57);
     timeline.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 1 }, PICTURES);
     timeline.fromTo(screen, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 100%)', duration: 9 }, PICTURES + 1);
     timeline.fromTo(line, { xPercent: 0 }, { xPercent: 100, duration: 9 }, PICTURES + 1);

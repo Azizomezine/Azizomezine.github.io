@@ -1,4 +1,5 @@
 import './arch.js';
+import { startBadge } from './badge.js';
 
 const stage = document.querySelector('.stage');
 const canvas = stage.querySelector('canvas');
@@ -70,6 +71,8 @@ const wide = matchMedia('(min-width: 56rem)');
 const fold = () => document.querySelectorAll('.fold').forEach((el) => { el.open = wide.matches; });
 wide.addEventListener('change', fold);
 fold();
+
+startBadge(document.querySelector('.badge'), still);
 
 // The names are only loaded once someone tries the demo.
 const demo = document.querySelector('.demo'), message = demo.querySelector('textarea');

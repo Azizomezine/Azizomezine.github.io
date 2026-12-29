@@ -10,7 +10,7 @@ const shape = (v) => Array.isArray(v) ? v.map(shape) : v && typeof v === 'object
 test('French and English have the same structure', () => assert.deepEqual(shape(fr), shape(en)));
 
 // Every number a visitor reads as a claim. A new one has to be checked against the CV before it goes here.
-const APPROVED = '1 2 3 3.1 4 5 7 8 10 12 40 47 50 53 70 75 81 87 88 89 92 100 866 1000 1300 2400 7500 10000 94107 2020 2022 2023 2024 2025 2026 2027'.split(' ');
+const APPROVED = '1 2 3 3.1 4 5 6 7 8 10 12 40 47 50 53 70 75 81 87 88 89 92 100 866 1000 1300 1800 2400 7500 10000 94107 2020 2022 2023 2024 2025 2026 2027'.split(' ');
 const read = (html) => html.replace(/<div class="panes"[\s\S]*?<div class="controls"|<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
 
 for (const t of [fr, en]) {

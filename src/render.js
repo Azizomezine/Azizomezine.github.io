@@ -133,6 +133,7 @@ const rows = (list) => `<ol class="rows">${each(list, ([date, role, place, text]
 
 export const page = (t) => {
   const b = t.background;
+  const wins = b.awardList.filter((prize) => prize[3]); // those with a picture go on the badge
   return `
 <a class="skip" href="#main">${esc(t.skip)}</a>
 <header class="top">
@@ -181,10 +182,16 @@ export const page = (t) => {
     <div class="block"><h3>${esc(b.certs)}</h3><ul class="certs">${each(b.certList, ([name, by, href]) => `<li>${ext(href, name)}<span>${esc(by)}</span></li>`)}</ul></div>
     <div class="block"><h3>${esc(b.awards)}</h3><div class="awards">
       <div>
-        <ol class="rows">${each(b.awardList, ([year, name, rank]) => `<li><span class="date">${year}</span><div><h4>${esc(name)}</h4><p class="place">${esc(rank)}</p></div></li>`)}</ol>
+        <ol class="rows">${each(b.awardList, ([year, name, rank, photo]) => `<li${photo ? ` data-card="${wins.findIndex((win) => win[3] === photo) + 1}"` : ''}><span class="date">${year}</span><div><h4>${esc(name)}</h4><p class="place">${esc(rank)}</p></div></li>`)}</ol>
         <p class="paper"><span>${esc(b.paper[0])}</span><cite lang="en">${esc(b.paper[1])}</cite>${ext(links.paper, b.paper[2])}</p>
       </div>
-      <figure><img src="/harvard.webp" width="960" height="870" alt="${esc(b.photo)}" loading="lazy"><figcaption>${esc(b.caption)}</figcaption></figure>
+      <div class="badge">
+        <div class="hanger"><div class="pass" aria-live="polite">
+          <article class="card owner"><img src="/badge-aziz.webp" width="230" height="230" alt="${esc(b.badge.photo)}" loading="lazy" draggable="false"><h4>Aziz Omezine</h4><p><b>${t.results.first[0]}</b> ${esc(b.badge.wins)}</p></article>
+          ${each(wins, ([year, name, rank, photo, alt]) => `<article class="card" hidden><img src="/badge-${photo}.webp" width="480" height="600" alt="${esc(alt)}" loading="lazy" draggable="false"><h4>${esc(rank)}</h4><p>${esc(name)}, ${year}</p></article>`)}
+        </div></div>
+        <div class="controls" hidden><button class="turn quiet" type="button">${esc(b.badge.turn)}</button><p>${esc(b.badge.hint)}</p></div>
+      </div>
     </div></div>
   </section>
 
